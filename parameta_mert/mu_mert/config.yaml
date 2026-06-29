@@ -1,0 +1,51 @@
+# ParaMETA-MERT (MU-LLaMA MERT 판): MU-LLaMA 와 동일한 MERT-v1-330M 백본.
+# parameta_mert/config.yaml 과 동일하되 mert_name 만 330M 으로 교체.
+# 차원축소 없음 → hidden=1024 가 그대로 task subspace 차원이 된다(코드가 feature shape 에서 자동).
+# 경로는 parameta_mert 디렉토리(=실행 cwd) 기준 상대경로.
+
+data:
+  manifest: "artifacts/manifest.csv"
+  meta: "artifacts/meta.json"
+  audio_root: "../datasets/audio"
+  require_audio: true
+
+audio:
+  sample_rate: 24000                     # MERT 입력 (반드시 24000)
+  crop_seconds: 5.0                      # 평가/추출: 중앙 5초 (원 실험과 동일)
+  n_fft: 1024
+  hop_length: 512
+  n_mels: 96
+  log_eps: 1.0e-6
+
+model:
+  backbone: "mert"
+  mert_name: "m-a-p/MERT-v1-330M"        # ★ MU-LLaMA 와 동일한 MERT (hidden 1024, 24+1=25 layer)
+  freeze_backbone: true                  # MERT freeze
+  meta_dim: 256                          # (AblationModel 미사용 — 축소 없음)
+  subspace_dim: 128                      # (AblationModel 미사용 — 축소 없음)
+  dropout: 0.2
+  proto_momentum: 0.99
+  temperature: 0.1
+
+loss:                                    # case2 = META + SCL + BCE (PAL 미사용)
+  w_meta: 1.0
+  w_scl:  1.0
+  w_pal:  0.0
+  w_bce:  1.0
+
+train:
+  epochs: 200
+  batch_size: 256
+  lr: 1.0e-3
+  backbone_lr: 1.0e-5
+  weight_decay: 1.0e-4
+  num_workers: 8
+  seed: 42
+  device: "cuda"
+  amp: false
+  val_every: 1
+  ckpt_dir: "mu_mert/checkpoints"
+  log_csv: "mu_mert/train_log.csv"
+
+eval:
+  threshold: 0.5

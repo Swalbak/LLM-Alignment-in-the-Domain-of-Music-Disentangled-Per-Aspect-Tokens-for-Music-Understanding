@@ -1,0 +1,30 @@
+# ParaMETA-conditioned MU-LLaMA — 전체 파이프라인 의존성 (검증된 .venv_music 기준)
+# Python 3.11.
+#
+# torch/torchaudio 는 서버 CUDA 에 맞는 빌드로 먼저 설치하세요 (아래는 검증 환경: CUDA 13.0):
+#   pip install torch==2.9.1 torchaudio==2.9.1 --index-url https://download.pytorch.org/whl/cu130
+# 그다음:  pip install -r requirements.txt
+torch==2.9.1
+torchaudio==2.9.1
+
+# --- 음악 인코더 (MERT, trust_remote_code) ---
+transformers==5.12.1
+nnAudio==0.3.4               # MERT-v1 remote code 의존성 (CQT). 없으면 MERT 로드 실패
+tokenizers==0.22.2
+safetensors==0.8.0
+huggingface-hub==1.19.0
+
+# --- LLM 토크나이저 ---
+sentencepiece==0.2.1
+
+# --- 수치/평가/설정 ---
+numpy==1.26.4               # numpy<2 (torch/transformers 호환)
+scikit-learn==1.6.1
+pyyaml==6.0.3
+
+# --- 오디오 디코딩 (mp3 → waveform; ffmpeg 바이너리 제공) ---
+imageio-ffmpeg==0.6.0       # 설치 후 venv/bin/ffmpeg 로 심링크 (setup_env.sh 참고)
+
+# --- Stage 1 데이터 다운로드 (download_3cat.py) ---
+requests==2.32.3
+tqdm==4.67.1

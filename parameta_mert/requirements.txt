@@ -1,0 +1,13 @@
+# Stage 2 — ParaMETA-MERT 인코더 의존성 (검증 버전 핀). 전체는 ../requirements.txt 참고.
+# torch/torchaudio 는 서버 CUDA 빌드로 먼저 설치:
+#   pip install torch==2.9.1 torchaudio==2.9.1 --index-url https://download.pytorch.org/whl/cu130
+torch==2.9.1
+torchaudio==2.9.1
+transformers==5.12.1        # MERT 로드 (AutoModel, trust_remote_code=True)
+nnAudio==0.3.4              # MERT-v1 remote code 의존성 (CQT). 없으면 MERT 로드 실패
+huggingface-hub==1.19.0
+numpy==1.26.4
+scikit-learn==1.6.1
+pyyaml==6.0.3
+imageio-ffmpeg==0.6.0       # ffmpeg (mp3 디코딩). venv/bin/ffmpeg 심링크는 setup_env.sh
+# 시스템: 인터넷(최초 1회 HuggingFace 에서 MERT 가중치 자동 다운로드)

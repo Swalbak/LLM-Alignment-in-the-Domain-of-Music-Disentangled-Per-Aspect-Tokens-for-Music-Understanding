@@ -1,0 +1,51 @@
+# ParaMETA-MERT: ParaMETA 방법 + 사전학습 음악 SSL 인코더 MERT 백본
+# (원본 parameta_music 의 CNN 백본을 MERT 로 교체)
+# 모든 하이퍼파라미터는 여기서 조정.
+
+data:
+  manifest: "artifacts/manifest.csv"     # prepare_data.py 가 생성
+  meta: "artifacts/meta.json"            # 태그 vocab / 차원 정보
+  audio_root: "../datasets/audio"        # 실제 데이터 위치: datasets/audio/<dir>/<id>.mp3
+  require_audio: true                    # true면 실제로 받아진 mp3만 사용 (부분 다운로드 중에도 동작)
+
+audio:
+  sample_rate: 24000                     # MERT 입력 샘플레이트 (반드시 24000)
+  crop_seconds: 5.0                      # 학습: 랜덤 윈도우 / 평가: 중앙 윈도우 (메모리 부담 시 줄이기)
+  # 아래 mel 파라미터는 backbone="cnn" 일 때만 사용
+  n_fft: 1024
+  hop_length: 512
+  n_mels: 96
+  log_eps: 1.0e-6
+
+model:
+  backbone: "mert"                       # "mert" | "cnn" (cnn 은 백본 비교 실험용)
+  mert_name: "m-a-p/MERT-v1-95M"         # 95M(가벼움) | "m-a-p/MERT-v1-330M"(성능↑, 무거움)
+  freeze_backbone: true                  # true=probing(권장,가벼움) / false=full fine-tune
+  meta_dim: 256                          # D: 공유 META 임베딩 차원 (MERT hidden → 이 차원으로 사영)
+  subspace_dim: 128                      # d: task별 subspace 차원
+  dropout: 0.2
+  proto_momentum: 0.99                   # prototype EMA momentum (ParaMETA: 0.99)
+  temperature: 0.1                       # contrastive / logit 온도
+
+loss:                                    # ParaMETA: L = L_META + L_SCL + L_PAL (+ 멀티라벨 BCE)
+  w_meta: 1.0                            # 공유 공간 라벨겹침 정렬
+  w_scl:  1.0                            # task subspace supervised contrastive (멀티라벨)
+  w_pal:  1.0                            # prototype alignment (멀티라벨)
+  w_bce:  1.0                            # [멀티라벨 추가] prototype-cosine logit 에 대한 BCE
+
+train:
+  epochs: 50
+  batch_size: 16                         # MERT 는 CNN 보다 무거움 → 16 (OOM 시 8로)
+  lr: 2.0e-4                             # 헤드/사영/레이어가중치 학습률 (AdamW)
+  backbone_lr: 1.0e-5                    # freeze_backbone=false 일 때만: MERT fine-tune 학습률
+  weight_decay: 1.0e-4
+  num_workers: 8                         # ffmpeg 디코딩 병렬 (CPU 코어 따라 조정)
+  seed: 42
+  device: "cuda"
+  amp: false                             # MERT remote-code 안정성 위해 기본 off (켜려면 true)
+  val_every: 1                           # epoch 단위 검증 주기
+  ckpt_dir: "artifacts/checkpoints"
+  log_csv: "artifacts/train_log.csv"
+
+eval:
+  threshold: 0.5                         # macro-F1 계산용 sigmoid 임계값

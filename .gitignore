@@ -1,0 +1,55 @@
+# ---------------------------------------------------------------------------
+# Datasets & third-party data (downloaded, never committed)
+# ---------------------------------------------------------------------------
+mtg-jamendo-dataset/        # clone from https://github.com/MTG/mtg-jamendo-dataset
+datasets/audio/             # MTG-Jamendo mp3s (re-download with download_3cat.py)
+datasets/**/audio/
+*.mp3
+*.wav
+hf_home/                    # HuggingFace cache (models, MusicQA dataset)
+
+# ---------------------------------------------------------------------------
+# Generated features & model checkpoints (regenerate with the pipeline)
+# ---------------------------------------------------------------------------
+*.pt
+*.pth
+*.npz
+# stage-2 (encoder) artifacts
+parameta_mert/artifacts/
+parameta_mert/mu_mert*/ckpts/
+parameta_mert/mu_mert*/feats_*.npz
+# stage-3 (LLM) artifacts
+mu_llama/checkpoints/
+mu_llama/feat_*.pt
+mu_llama/z_*.pt
+mu_llama/bench/feats_*.pt
+
+# Keep small, tracked manifests that happen to match patterns above
+!datasets/labels_3cat.tsv
+!mu_llama/bench/manifest_rul.json
+
+# ---------------------------------------------------------------------------
+# Run outputs / logs
+# ---------------------------------------------------------------------------
+*.log
+results.csv
+history.csv
+train_log.csv
+probe_*.csv
+attn*.csv
+mcqa_*.json
+eval_*.log
+smoke_speed.json
+
+# ---------------------------------------------------------------------------
+# Python / environments
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv*/
+venv/
+*.egg-info/
+.ipynb_checkpoints/
+
+# Editor / local tooling
+.claude/settings.local.json

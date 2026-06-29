@@ -1,0 +1,13 @@
+# Stage 3 — ParaMETA-conditioned MU-LLaMA 의존성 (검증 버전 핀). 전체는 ../requirements.txt 참고.
+# torch/torchaudio 는 서버 CUDA 빌드로 먼저 설치:
+#   pip install torch==2.9.1 torchaudio==2.9.1 --index-url https://download.pytorch.org/whl/cu130
+torch==2.9.1
+torchaudio==2.9.1
+transformers==5.12.1        # MERT 특징 추출 (extract_feats.py)
+nnAudio==0.3.4              # MERT-v1 remote code 의존성 (CQT)
+sentencepiece==0.2.1        # LLaMA 토크나이저
+huggingface-hub==1.19.0     # LLaMA-2 / MU-LLaMA / MusicQA 자동 다운로드
+numpy==1.26.4
+scikit-learn==1.6.1         # eval_probe.py (parameta_mert/evaluate 재사용)
+imageio-ffmpeg==0.6.0       # 오디오 디코딩용 ffmpeg
+# 시스템: GPU(DDP 권장), 인터넷(HuggingFace 자동 다운로드)
